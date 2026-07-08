@@ -3,14 +3,15 @@
 [![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg)](https://github.com/RichardLitt/standard-readme)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> Export iMessage and Android SMS/MMS/RCS history into browsable HTML and portable PDF, with photos and videos embedded.
+> Export iMessage, Android SMS/MMS/RCS, and Instagram DM history into browsable HTML and portable PDF, with photos and videos embedded.
 
 Chat apps aren't archives. Phones get replaced, apps drop old history, and
 cloud sync services silently cap how far back they backfill. This toolkit
-turns a raw local backup (iPhone backup / Android SMS export) into
-chat-bubble-style HTML you can browse in any browser, plus a PDF per
-conversation for viewing on any device — static files you own outright,
-with nothing running and nothing to keep paying for.
+turns a raw local backup or data export (iPhone backup / Android SMS export
+/ Instagram "download your information") into chat-bubble-style HTML you
+can browse in any browser, plus a PDF per conversation for viewing on any
+device — static files you own outright, with nothing running and nothing
+to keep paying for.
 
 ## Table of Contents
 
@@ -31,12 +32,13 @@ over 17,000 messages going back three years in the phone's own on-device
 SMS/MMS database, while a bridge synced barely 100 messages from the last
 few months. Bridges sync from a cloud backend, not the phone, and the
 backfill isn't trustworthy. This toolkit instead works from a full local
-backup for each platform:
+backup, or the platform's own official data export, for each platform:
 
 | Source | Folder | Input |
 |---|---|---|
 | iMessage | [`imessage/`](imessage/) | Local iPhone backup (via Apple Devices / Finder) |
 | Android SMS/MMS/RCS | [`google-messages/`](google-messages/) | [SMS Backup & Restore](https://play.google.com/store/apps/details?id=com.riteshsahu.SMSBackupRestore) XML export |
+| Instagram DMs | [`instagram/`](instagram/) | Instagram "Download your information" export (HTML format) |
 
 Each pipeline produces the same shape of output — `export/html/<conversation>/chat.html`
 (plus an `attachments/` folder for media) and `export/pdf/<conversation>.pdf`
@@ -69,6 +71,7 @@ self-contained, step-by-step walkthrough from raw backup to finished PDF:
 
 - [`imessage/README.md`](imessage/README.md) — iPhone backup → HTML → PDF
 - [`google-messages/README.md`](google-messages/README.md) — Android SMS/MMS backup → HTML → PDF
+- [`instagram/README.md`](instagram/README.md) — Instagram DM export → HTML → PDF
 
 Both end with the same conversion step, run directly if you already have
 HTML exports in the expected `<conversation>/chat.html` layout:
@@ -92,6 +95,10 @@ pwsh common/html2pdf.ps1 -SrcDir ./export/html -OutDir ./export/pdf
   simple heuristic: anything not sent from what looks like a real phone
   number is excluded by default. Pass `--include-junk` to any export script
   to disable it and keep everything.
+- Instagram only: Meta sometimes splits a large account's export into
+  multiple separate download batches, and unzipping can split those further
+  into numbered parts. `instagram/export.py` handles this (pass `--in`
+  once per folder) — see [`instagram/README.md`](instagram/README.md).
 - Windows-focused. The Python scripts themselves are cross-platform, but
   `html2pdf.ps1` and the iMessage backup step assume Windows paths/tools;
   porting to macOS/Linux should be straightforward (swap the backup
