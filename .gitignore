@@ -8,6 +8,7 @@ index.db-wal
 index.db-shm
 *.pdf
 !**/sample*.pdf
+*.log
 
 # Python
 __pycache__/
